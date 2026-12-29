@@ -187,6 +187,16 @@ def _isolated_apptest_env(data_dir: Path, profile_path: Path, ollama_running: bo
                 side_effect=AssertionError("Live Ollama HTTP call is forbidden in unit tests"),
             ),
             patch.object(rag_llm.OllamaClient, "check_status", return_value=status),
+            patch.object(
+                rag_llm.OllamaClient,
+                "get_model_info",
+                side_effect=lambda model, **kwargs: rag_llm.ModelInfo(
+                    model=model,
+                    vision=False,
+                    thinking=False,
+                    context_length=2048,
+                ),
+            ),
         ):
             yield
     finally:
